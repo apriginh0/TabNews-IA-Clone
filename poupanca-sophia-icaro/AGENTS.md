@@ -4,14 +4,16 @@ Este arquivo serve como referência técnica e de domínio para qualquer agente 
 
 ## Visão Geral
 
-Aplicação web em **Next.js (App Router)** com visual retrô de caderneta bancária para simulação do rendimento de depósitos com **juros compostos** e **tabela regressiva de Imposto de Renda** ao longo de `1` a `600` meses.
+Aplicação web em **Next.js (App Router)** com visual retrô de caderneta bancária. Atualmente, a rota principal (`/`) exibe a página **"TabNews — Em Construção"** com contagem dinâmica de conteúdos publicados via API pública do TabNews e celebração com confetes, enquanto a calculadora de rendimentos (**Poupança de Sophia & Ícaro**, com juros compostos e tabela regressiva de Imposto de Renda de `1` a `600` meses) foi movida para `/investecal`.
 
 ## Arquitetura e Estrutura
 
-- `package.json`: scripts npm e dependências principais (`next`, `react`, `react-dom` e `chart.js`). Consulte este arquivo para versões exatas.
+- `package.json`: scripts npm e dependências principais (`next`, `react`, `react-dom`, `chart.js` e `react-confetti`). Consulte este arquivo para versões exatas.
 - `app/layout.js`: Server Component raiz com `metadata` e carregamento de fontes via `next/font/google`.
-- `app/globals.css`: estilos globais da interface retrô e responsividade.
-- `app/page.js`: Client Component (`'use client'`) contendo formulários, validações, cálculos financeiros, tabela de extrato mensal e gráfico `Chart.js`.
+- `app/globals.css`: estilos globais da interface retrô, página em construção e responsividade.
+- `app/page.js`: Server Component dinâmico (`force-dynamic`) da página inicial (`/`) **"TabNews — Em Construção"**, que consulta o cabeçalho `x-pagination-total-rows` da API do TabNews (`https://www.tabnews.com.br/api/v1/contents?page=1&per_page=1`), renderiza `ConfettiBurst` e oferece links para o site oficial do TabNews e para `/investecal`.
+- `app/ConfettiBurst.js`: Client Component (`'use client'`) que dispara uma animação única de confetes (`react-confetti`) após a hidratação, ajustando-se ao tamanho da viewport.
+- `app/investecal/page.js`: Client Component (`'use client'`) com a calculadora original ("Poupança de Sophia & Ícaro"), contendo formulários, validações, cálculos financeiros, tabela de extrato mensal e gráfico `Chart.js`.
 
 ## Regras de Negócio
 
