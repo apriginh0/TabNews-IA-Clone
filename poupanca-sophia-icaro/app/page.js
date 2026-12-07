@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import Link from 'next/link';
 import ConfettiBurst from './ConfettiBurst';
 
@@ -9,12 +10,22 @@ export const metadata = {
     'Estamos neste exato momento reconstruindo o TabNews, um lugar na internet para quem trabalha com tecnologia e precisa consumir conteúdos com valor concreto.',
 };
 
+const ORNAMENT = <div className="ornament">✦ ─── ✦ ─── ✦</div>;
+const NUMBER_FORMATTER = new Intl.NumberFormat('pt-BR');
+const FETCH_TIMEOUT_MS = 5000;
+
 async function fetchTotalTabNewsContents() {
   try {
     const response = await fetch(
       'https://www.tabnews.com.br/api/v1/contents?page=1&per_page=1',
-      { cache: 'no-store' }
+      {
+        cache: 'no-store',
+        signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+      }
     );
+
+    // Only the pagination header is needed; discard the response body stream.
+    response.body?.cancel().catch(() => {});
 
     if (!response.ok) {
       return null;
@@ -32,14 +43,32 @@ async function fetchTotalTabNewsContents() {
   }
 }
 
-export default async function HomePage() {
+async function TabNewsStats() {
   const totalConteudos = await fetchTotalTabNewsContents();
 
+  return (
+    <strong className="construction-stats-value">
+      {totalConteudos !== null
+        ? NUMBER_FORMATTER.format(totalConteudos)
+        : 'Indisponível no momento'}
+    </strong>
+  );
+}
+
+function TabNewsStatsFallback() {
+  return (
+    <strong className="construction-stats-value construction-stats-loading" aria-live="polite">
+      Carregando...
+    </strong>
+  );
+}
+
+export default function HomePage() {
   return (
     <>
       <ConfettiBurst />
       <main className="page-wrapper construction-page">
-        <div className="ornament">✦ ─── ✦ ─── ✦</div>
+        {ORNAMENT}
 
         <header className="card-header">
           <span className="construction-badge">Em Construção</span>
@@ -56,11 +85,9 @@ export default async function HomePage() {
             <span className="construction-stats-label">
               Total de conteúdos publicados no TabNews:
             </span>
-            <strong className="construction-stats-value">
-              {totalConteudos !== null
-                ? totalConteudos.toLocaleString('pt-BR')
-                : 'Indisponível no momento'}
-            </strong>
+            <Suspense fallback={<TabNewsStatsFallback />}>
+              <TabNewsStats />
+            </Suspense>
           </div>
 
           <div className="construction-actions">
@@ -78,7 +105,7 @@ export default async function HomePage() {
           </div>
         </section>
 
-        <div className="ornament">✦ ─── ✦ ─── ✦</div>
+        {ORNAMENT}
       </main>
     </>
   );

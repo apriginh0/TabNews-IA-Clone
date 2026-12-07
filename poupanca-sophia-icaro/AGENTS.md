@@ -33,3 +33,22 @@ Execute a partir do diretório `poupanca-sophia-icaro/`:
 - Ambiente de desenvolvimento: `npm run dev`
 - Build de produção: `npm run build` (requer acesso à rede para baixar fontes via `next/font/google`)
 - Iniciar servidor de produção: `npm run start`
+
+## Notas Operacionais do Ambiente (Lições Aprendidas)
+
+- **Medição de performance e navegador:**
+  - Evitar o servidor MCP `chrome-devtools` (`navigate_page`) neste ambiente: ele apresentou travamentos indefinidos ignorando até o parâmetro `timeout`.
+  - Alternativa validada: usar `/usr/bin/google-chrome` em modo headless (`--headless=new --no-sandbox --disable-gpu --disable-dev-shm-usage --remote-debugging-port=0`) fora do sandbox (`BypassSandbox: true`), conectando via Chrome DevTools Protocol (`WebSocket` nativo do Node.js).
+- **Isolamento de rede e porta `3000`:**
+  - Rodar `npm run start` dentro do sandbox padrão isola o `localhost:3000` de outros processos e bloqueia a API externa do TabNews (exibindo `"Indisponível no momento"`). Para simular a visita real com acesso à rede, iniciar o servidor com `BypassSandbox: true` e checar antes se a porta `3000` já está em uso (`EADDRINUSE`).
+- **Git:** comandos de escrita no repositório (`git add`, `git commit`, `git push`) requerem `BypassSandbox: true` neste ambiente.
+
+## Baseline de Performance da Home (`/`)
+
+- **1ª visita (produção local, cache limpo, `1440×900`, sem throttling):**
+  - Com API do TabNews ao vivo: TTFB `~455 ms`, FCP/LCP `~1.596 ms`, Load `~1.634 ms`, CLS `0`, TBT `~253 ms`.
+  - Com fallback imediato (sem rede): TTFB `~72 ms`, FCP/LCP `~892 ms`, Load `~923 ms`, CLS `0`, TBT `~226 ms`.
+- **Gargalos identificados:**
+  - `app/page.js` usa `force-dynamic` + `cache: 'no-store'` sem timeout no `fetch` da API do TabNews, impactando diretamente o TTFB.
+  - Volume de JS na home (`~730 KB` decodificados / `~222 KB` transferidos, incluindo `react-confetti`), gerando Long Tasks (`TBT > 200 ms`).
+  - `app/layout.js` carrega 3 famílias de fontes Google (`~157 KB` em `.woff2`).
