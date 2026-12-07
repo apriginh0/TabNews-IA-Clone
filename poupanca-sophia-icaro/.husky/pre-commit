@@ -1,0 +1,2 @@
+cd poupanca-sophia-icaro
+npx lint-staged

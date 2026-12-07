@@ -8,7 +8,17 @@
     "start": "next start",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "prepare": "cd .. && husky poupanca-sophia-icaro/.husky"
+  },
+  "lint-staged": {
+    "*.{js,jsx,mjs,cjs}": [
+      "eslint",
+      "prettier --check"
+    ],
+    "*.{json,css,md}": [
+      "prettier --check"
+    ]
   },
   "dependencies": {
     "chart.js": "^4.4.0",
@@ -21,6 +31,8 @@
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.5.1",
     "eslint-config-prettier": "^10.1.9",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.0",
     "prettier": "^3.10.2"
   }
 }

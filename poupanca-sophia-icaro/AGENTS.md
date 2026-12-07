@@ -13,7 +13,8 @@ Aplicação web em **Next.js (App Router)** com visual retrô de caderneta banc�
 
 ## Arquitetura e Estrutura
 
-- `package.json`: scripts npm, dependências principais (`next`, `react`, `react-dom`, `chart.js`, `react-confetti`) e devDependencies de qualidade (`eslint`, `eslint-config-next`, `prettier`, `eslint-config-prettier`). Consulte este arquivo para versões exatas.
+- `package.json`: scripts npm, dependências principais (`next`, `react`, `react-dom`, `chart.js`, `react-confetti`), devDependencies de qualidade (`eslint`, `eslint-config-next`, `prettier`, `eslint-config-prettier`, `husky`, `lint-staged`) e configuração do `lint-staged`. Consulte este arquivo para versões exatas.
+- `.husky/pre-commit`: hook de pre-commit do Husky v9 que entra em `poupanca-sophia-icaro/` e executa `npx lint-staged` (`eslint` e `prettier --check` nos arquivos em stage).
 - `eslint.config.mjs`: configuração _flat_ do ESLint para Next.js 16 (`eslint-config-next/core-web-vitals` + `eslint-config-prettier/flat` para evitar conflitos com o Prettier, além de `globalIgnores` para `.next/**`, `out/**`, `build/**` e `next-env.d.ts`).
 - `.prettierrc` e `.prettierignore`: configuração de formatação Prettier (`semi: true`, `singleQuote: true`, `tabWidth: 2`, `trailingComma: "es5"`) e exclusões (`.next/`, `out/`, `build/`, `node_modules/`, `package-lock.json`).
 - `app/layout.js`: Server Component raiz com `metadata` e carregamento de fontes via `next/font/google`.
@@ -43,6 +44,7 @@ Execute a partir do diretório `poupanca-sophia-icaro/`:
 - Lint (ESLint CLI — `next lint` foi removido no Next.js 16): `npm run lint`
 - Formatar arquivos (Prettier): `npm run format`
 - Verificar formatação (Prettier): `npm run format:check`
+- Configurar hooks do Husky (também executado automaticamente no `npm install`): `npm run prepare`
 
 ## Skills e Referências de Performance
 
@@ -60,6 +62,7 @@ Execute a partir do diretório `poupanca-sophia-icaro/`:
   - Rodar `npm run start` dentro do sandbox padrão isola o `localhost:3000` de outros processos e bloqueia a API externa do TabNews (exibindo `"Indisponível no momento"`). Para simular a visita real com acesso à rede, iniciar o servidor com `BypassSandbox: true` e checar antes se a porta `3000` já está em uso (`EADDRINUSE`).
 - **Git:** comandos de escrita no repositório (`git add`, `git commit`, `git push`) requerem `BypassSandbox: true` neste ambiente.
 - **ESLint + Prettier (Next.js 16):** no Next.js 16 o comando `next lint` foi removido em favor da CLI direta (`eslint .`) com _flat config_ (`eslint.config.mjs`). Em `app/ConfettiBurst.js`, a regra `react-hooks/set-state-in-effect` exige evitar `setState` síncrono dentro de `useEffect` (o retorno antecipado para `prefers-reduced-motion: reduce` mantém `viewport` zerado sem chamar `setIsDone(true)`).
+- **Husky + lint-staged em subdiretório:** como `.git` fica na raiz (`TabNews-IA-Clone/`) e `package.json` em `poupanca-sophia-icaro/`, o script `prepare` executa `cd .. && husky poupanca-sophia-icaro/.husky` (padrão oficial do Husky v9 para projetos fora da raiz Git) e `.husky/pre-commit` faz `cd poupanca-sophia-icaro && npx lint-staged`.
 
 ## Baseline de Performance da Home (`/`)
 
