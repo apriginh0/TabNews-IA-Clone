@@ -18,9 +18,9 @@ const ATALHOS = [
 // Tabela regressiva do Imposto de Renda no Brasil
 function aliquotaIR(meses) {
   if (meses <= 6) return 0.225;
-  if (meses <= 12) return 0.200;
+  if (meses <= 12) return 0.2;
   if (meses <= 24) return 0.175;
-  return 0.150;
+  return 0.15;
 }
 
 // Calcula quanto o depósito vai render depois de N meses com juros compostos
@@ -31,8 +31,8 @@ function calcular(deposito, meses) {
   const ir = ganhoBruto * aliquota;
   const valorLiquido = valorBruto - ir;
   const ganhoLiquido = valorLiquido - deposito;
-  const rentBruta = ((valorBruto / deposito) - 1) * 100;
-  const rentLiquida = ((valorLiquido / deposito) - 1) * 100;
+  const rentBruta = (valorBruto / deposito - 1) * 100;
+  const rentLiquida = (valorLiquido / deposito - 1) * 100;
 
   return {
     deposito,
@@ -49,7 +49,9 @@ function calcular(deposito, meses) {
 }
 
 function gerarSerie(deposito, totalMeses) {
-  return Array.from({ length: totalMeses }, (_, i) => calcular(deposito, i + 1));
+  return Array.from({ length: totalMeses }, (_, i) =>
+    calcular(deposito, i + 1)
+  );
 }
 
 function formatBRL(valor) {
@@ -105,7 +107,9 @@ export default function Home() {
 
   function executarCalculo(depTexto, mesesTexto) {
     const dep = parseInput(depTexto);
-    const mes = /^\d+$/.test(mesesTexto.trim()) ? parseInt(mesesTexto.trim(), 10) : NaN;
+    const mes = /^\d+$/.test(mesesTexto.trim())
+      ? parseInt(mesesTexto.trim(), 10)
+      : NaN;
     const erroMsg = validar(dep, mes);
 
     if (erroMsg) {
@@ -137,7 +141,10 @@ export default function Home() {
     const val = parseInput(depositoStr);
     if (!isNaN(val) && val > 0) {
       setDepositoStr(
-        val.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+        val.toLocaleString('pt-BR', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        })
       );
     }
   }
@@ -191,7 +198,8 @@ export default function Home() {
           legend: { display: false },
           tooltip: {
             callbacks: {
-              label: (ctx) => `${ctx.dataset.label}: ${formatBRL(ctx.parsed.y)}`,
+              label: (ctx) =>
+                `${ctx.dataset.label}: ${formatBRL(ctx.parsed.y)}`,
             },
           },
         },
@@ -216,7 +224,10 @@ export default function Home() {
       },
     });
 
-    resultadoRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    resultadoRef.current?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start',
+    });
 
     return () => {
       if (chartRef.current) {
@@ -229,10 +240,16 @@ export default function Home() {
   return (
     <div className="page-wrapper">
       <header className="card-header">
-        <div className="ornament" aria-hidden="true">✦ ─────────────── ✦</div>
+        <div className="ornament" aria-hidden="true">
+          ✦ ─────────────── ✦
+        </div>
         <h1>🌟 Poupança de Sophia &amp; Ícaro 🌟</h1>
-        <p className="subtitle">Feita com amor pelo papai para o futuro de vocês</p>
-        <div className="ornament" aria-hidden="true">✦ ─────────────── ✦</div>
+        <p className="subtitle">
+          Feita com amor pelo papai para o futuro de vocês
+        </p>
+        <div className="ornament" aria-hidden="true">
+          ✦ ─────────────── ✦
+        </div>
       </header>
 
       <main className="card-main">
@@ -275,7 +292,11 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="atalhos-periodo" role="group" aria-label="Atalhos de período">
+          <div
+            className="atalhos-periodo"
+            role="group"
+            aria-label="Atalhos de período"
+          >
             <span className="atalhos-label">Escolha rápida:</span>
             {ATALHOS.map((item) => (
               <button
@@ -314,54 +335,78 @@ export default function Home() {
               aria-label="Resultado da simulação"
               aria-live="polite"
             >
-              <h2>📊 Resultado em {formatarPeriodo(simulacao.resultado.meses)}</h2>
+              <h2>
+                📊 Resultado em {formatarPeriodo(simulacao.resultado.meses)}
+              </h2>
 
               <div className="tabela-resultado">
                 <div className="res-linha">
                   <span className="res-label">Depósito inicial</span>
                   <div className="res-valores-direita">
-                    <span className="res-valor">{formatBRL(simulacao.resultado.deposito)}</span>
+                    <span className="res-valor">
+                      {formatBRL(simulacao.resultado.deposito)}
+                    </span>
                   </div>
                 </div>
                 <div className="res-linha">
                   <span className="res-label">Valor bruto acumulado</span>
                   <div className="res-valores-direita">
-                    <span className="res-valor">{formatBRL(simulacao.resultado.valorBruto)}</span>
-                    <span className="res-pct">{formatPct(simulacao.resultado.rentBruta)}</span>
+                    <span className="res-valor">
+                      {formatBRL(simulacao.resultado.valorBruto)}
+                    </span>
+                    <span className="res-pct">
+                      {formatPct(simulacao.resultado.rentBruta)}
+                    </span>
                   </div>
                 </div>
                 <div className="res-linha">
                   <span className="res-label">Alíquota de IR</span>
                   <div className="res-valores-direita">
                     <span className="res-valor">
-                      {(simulacao.resultado.aliquota * 100).toFixed(1).replace('.', ',')}%
+                      {(simulacao.resultado.aliquota * 100)
+                        .toFixed(1)
+                        .replace('.', ',')}
+                      %
                     </span>
                   </div>
                 </div>
                 <div className="res-linha">
                   <span className="res-label">Imposto de Renda retido</span>
                   <div className="res-valores-direita">
-                    <span className="res-valor">{formatBRL(simulacao.resultado.ir)}</span>
+                    <span className="res-valor">
+                      {formatBRL(simulacao.resultado.ir)}
+                    </span>
                   </div>
                 </div>
-                <div className="res-separador" aria-hidden="true">── ✦ ──</div>
+                <div className="res-separador" aria-hidden="true">
+                  ── ✦ ──
+                </div>
                 <div className="res-linha res-destaque-verde">
                   <span className="res-label">💵 Valor líquido</span>
                   <div className="res-valores-direita">
-                    <span className="res-valor">{formatBRL(simulacao.resultado.valorLiquido)}</span>
-                    <span className="res-pct">{formatPct(simulacao.resultado.rentLiquida)}</span>
+                    <span className="res-valor">
+                      {formatBRL(simulacao.resultado.valorLiquido)}
+                    </span>
+                    <span className="res-pct">
+                      {formatPct(simulacao.resultado.rentLiquida)}
+                    </span>
                   </div>
                 </div>
                 <div className="res-linha res-destaque-dourado">
                   <span className="res-label">🎉 Seu ganho líquido</span>
                   <div className="res-valores-direita">
-                    <span className="res-valor">{formatBRL(simulacao.resultado.ganhoLiquido)}</span>
+                    <span className="res-valor">
+                      {formatBRL(simulacao.resultado.ganhoLiquido)}
+                    </span>
                   </div>
                 </div>
               </div>
             </section>
 
-            <section className="secao-grafico fade-in" aria-label="Gráfico de evolução">
+            <section
+              className="secao-grafico fade-in"
+              aria-label="Gráfico de evolução"
+            >
               <h2>📈 Evolução mês a mês</h2>
               <div className="grafico-container">
                 <canvas
@@ -377,7 +422,10 @@ export default function Home() {
               </div>
             </section>
 
-            <section className="secao-extrato fade-in" aria-label="Extrato mensal">
+            <section
+              className="secao-extrato fade-in"
+              aria-label="Extrato mensal"
+            >
               <h2>📋 Extrato Mensal</h2>
               <div className="extrato-scroll">
                 <table id="tabela-extrato">
@@ -395,13 +443,19 @@ export default function Home() {
                       <tr
                         key={s.meses}
                         className="linha-extrato"
-                        style={{ animationDelay: `${Math.min(idx * 20, 400)}ms` }}
+                        style={{
+                          animationDelay: `${Math.min(idx * 20, 400)}ms`,
+                        }}
                       >
                         <td>{s.meses}</td>
                         <td>{formatBRL(s.valorBruto)}</td>
                         <td>{formatBRL(s.ir)}</td>
-                        <td className="destaque-verde">{formatBRL(s.valorLiquido)}</td>
-                        <td className="destaque-dourado">{formatBRL(s.ganhoLiquido)}</td>
+                        <td className="destaque-verde">
+                          {formatBRL(s.valorLiquido)}
+                        </td>
+                        <td className="destaque-dourado">
+                          {formatBRL(s.ganhoLiquido)}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -413,11 +467,22 @@ export default function Home() {
       </main>
 
       <footer className="card-footer">
-        <div className="ornament" aria-hidden="true">✦ ─────────────── ✦</div>
-        <p>Feito com amor pelo papai para <strong>Sophia &amp; Ícaro</strong> ❤️</p>
-        <p className="frase-motivacional">&ldquo;Cada real poupado hoje é liberdade amanhã.&rdquo;</p>
-        <p className="nota-tecnica">Taxas baseadas em dados reais · IR conforme tabela regressiva brasileira · 1,16% a.m. bruto</p>
-        <div className="ornament" aria-hidden="true">✦ ─────────────── ✦</div>
+        <div className="ornament" aria-hidden="true">
+          ✦ ─────────────── ✦
+        </div>
+        <p>
+          Feito com amor pelo papai para <strong>Sophia &amp; Ícaro</strong> ❤️
+        </p>
+        <p className="frase-motivacional">
+          &ldquo;Cada real poupado hoje é liberdade amanhã.&rdquo;
+        </p>
+        <p className="nota-tecnica">
+          Taxas baseadas em dados reais · IR conforme tabela regressiva
+          brasileira · 1,16% a.m. bruto
+        </p>
+        <div className="ornament" aria-hidden="true">
+          ✦ ─────────────── ✦
+        </div>
       </footer>
     </div>
   );

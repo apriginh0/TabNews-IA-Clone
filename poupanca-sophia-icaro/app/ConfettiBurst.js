@@ -27,7 +27,6 @@ export default function ConfettiBurst() {
     }
 
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setIsDone(true);
       return;
     }
 
@@ -37,7 +36,9 @@ export default function ConfettiBurst() {
       const width = window.innerWidth;
       const height = window.innerHeight;
       setViewport((prev) =>
-        prev.width === width && prev.height === height ? prev : { width, height }
+        prev.width === width && prev.height === height
+          ? prev
+          : { width, height }
       );
     };
 

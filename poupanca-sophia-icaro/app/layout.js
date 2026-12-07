@@ -22,12 +22,16 @@ const courier = Courier_Prime({
 
 export const metadata = {
   title: 'Poupança de Sophia & Ícaro',
-  description: 'Calculadora de juros compostos feita com amor pelo papai para Sophia e Ícaro.',
+  description:
+    'Calculadora de juros compostos feita com amor pelo papai para Sophia e Ícaro.',
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="pt-BR" className={`${playfair.variable} ${lora.variable} ${courier.variable}`}>
+    <html
+      lang="pt-BR"
+      className={`${playfair.variable} ${lora.variable} ${courier.variable}`}
+    >
       <body>{children}</body>
     </html>
   );

@@ -2,13 +2,20 @@
 
 Este arquivo serve como referência técnica e de domínio para qualquer agente de IA trabalhando no projeto **Poupança de Sophia & Ícaro**.
 
+## Manutenção Contínua deste Contexto (`AGENTS.md`)
+
+- **Regra obrigatória para agentes:** Sempre que uma alteração relevante for realizada no projeto (novas dependências, scripts, arquivos de configuração, mudanças de arquitetura/rotas, regras de negócio, correções com lições aprendidas ou novas medições de performance), **atualize este `AGENTS.md` automaticamente** antes de finalizar a tarefa, sem esperar solicitação explícita do usuário.
+- Registre apenas fatos verificados no código/execução atual, mantendo o documento conciso e atualizado.
+
 ## Visão Geral
 
 Aplicação web em **Next.js (App Router)** com visual retrô de caderneta bancária. Atualmente, a rota principal (`/`) exibe a página **"TabNews — Em Construção"** com contagem dinâmica de conteúdos publicados via API pública do TabNews e celebração com confetes, enquanto a calculadora de rendimentos (**Poupança de Sophia & Ícaro**, com juros compostos e tabela regressiva de Imposto de Renda de `1` a `600` meses) foi movida para `/investecal`.
 
 ## Arquitetura e Estrutura
 
-- `package.json`: scripts npm e dependências principais (`next`, `react`, `react-dom`, `chart.js` e `react-confetti`). Consulte este arquivo para versões exatas.
+- `package.json`: scripts npm, dependências principais (`next`, `react`, `react-dom`, `chart.js`, `react-confetti`) e devDependencies de qualidade (`eslint`, `eslint-config-next`, `prettier`, `eslint-config-prettier`). Consulte este arquivo para versões exatas.
+- `eslint.config.mjs`: configuração _flat_ do ESLint para Next.js 16 (`eslint-config-next/core-web-vitals` + `eslint-config-prettier/flat` para evitar conflitos com o Prettier, além de `globalIgnores` para `.next/**`, `out/**`, `build/**` e `next-env.d.ts`).
+- `.prettierrc` e `.prettierignore`: configuração de formatação Prettier (`semi: true`, `singleQuote: true`, `tabWidth: 2`, `trailingComma: "es5"`) e exclusões (`.next/`, `out/`, `build/`, `node_modules/`, `package-lock.json`).
 - `app/layout.js`: Server Component raiz com `metadata` e carregamento de fontes via `next/font/google`.
 - `app/globals.css`: estilos globais da interface retrô, página em construção, estado de carregamento sem CLS (`.construction-stats-loading`, `min-height` em `.construction-stats-value`) e responsividade.
 - `app/page.js`: Server Component dinâmico (`force-dynamic`) da página inicial (`/`) **"TabNews — Em Construção"**. Faz streaming do contador de conteúdos via `<Suspense>` (`TabNewsStats` + `TabNewsStatsFallback`), consulta o cabeçalho `x-pagination-total-rows` da API do TabNews (`https://www.tabnews.com.br/api/v1/contents?page=1&per_page=1`) com `AbortSignal.timeout(5000)` e descarte do corpo da resposta (`response.body?.cancel()`), além de renderizar `ConfettiBurst` e links para o TabNews e `/investecal`.
@@ -29,10 +36,13 @@ Aplicação web em **Next.js (App Router)** com visual retrô de caderneta banc�
 
 Execute a partir do diretório `poupanca-sophia-icaro/`:
 
-- Instalar dependências: `npm install`
+- Instalar dependências: `npm install` (requer `BypassSandbox: true` neste ambiente por acesso à rede)
 - Ambiente de desenvolvimento: `npm run dev`
 - Build de produção: `npm run build` (requer acesso à rede para baixar fontes via `next/font/google`)
 - Iniciar servidor de produção: `npm run start`
+- Lint (ESLint CLI — `next lint` foi removido no Next.js 16): `npm run lint`
+- Formatar arquivos (Prettier): `npm run format`
+- Verificar formatação (Prettier): `npm run format:check`
 
 ## Skills e Referências de Performance
 
@@ -49,6 +59,7 @@ Execute a partir do diretório `poupanca-sophia-icaro/`:
 - **Isolamento de rede e porta `3000`:**
   - Rodar `npm run start` dentro do sandbox padrão isola o `localhost:3000` de outros processos e bloqueia a API externa do TabNews (exibindo `"Indisponível no momento"`). Para simular a visita real com acesso à rede, iniciar o servidor com `BypassSandbox: true` e checar antes se a porta `3000` já está em uso (`EADDRINUSE`).
 - **Git:** comandos de escrita no repositório (`git add`, `git commit`, `git push`) requerem `BypassSandbox: true` neste ambiente.
+- **ESLint + Prettier (Next.js 16):** no Next.js 16 o comando `next lint` foi removido em favor da CLI direta (`eslint .`) com _flat config_ (`eslint.config.mjs`). Em `app/ConfettiBurst.js`, a regra `react-hooks/set-state-in-effect` exige evitar `setState` síncrono dentro de `useEffect` (o retorno antecipado para `prefers-reduced-motion: reduce` mantém `viewport` zerado sem chamar `setIsDone(true)`).
 
 ## Baseline de Performance da Home (`/`)
 

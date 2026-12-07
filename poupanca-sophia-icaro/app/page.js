@@ -57,7 +57,10 @@ async function TabNewsStats() {
 
 function TabNewsStatsFallback() {
   return (
-    <strong className="construction-stats-value construction-stats-loading" aria-live="polite">
+    <strong
+      className="construction-stats-value construction-stats-loading"
+      aria-live="polite"
+    >
       Carregando...
     </strong>
   );
@@ -77,8 +80,9 @@ export default function HomePage() {
 
         <section className="construction-content">
           <p className="construction-phrase">
-            Estamos neste exato momento reconstruindo o TabNews, um lugar na internet para quem
-            trabalha com tecnologia e precisa consumir conteúdos com valor concreto
+            Estamos neste exato momento reconstruindo o TabNews, um lugar na
+            internet para quem trabalha com tecnologia e precisa consumir
+            conteúdos com valor concreto
           </p>
 
           <div className="construction-stats">
