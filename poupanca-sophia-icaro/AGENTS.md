@@ -10,9 +10,9 @@ Aplicação web em **Next.js (App Router)** com visual retrô de caderneta banc�
 
 - `package.json`: scripts npm e dependências principais (`next`, `react`, `react-dom`, `chart.js` e `react-confetti`). Consulte este arquivo para versões exatas.
 - `app/layout.js`: Server Component raiz com `metadata` e carregamento de fontes via `next/font/google`.
-- `app/globals.css`: estilos globais da interface retrô, página em construção e responsividade.
-- `app/page.js`: Server Component dinâmico (`force-dynamic`) da página inicial (`/`) **"TabNews — Em Construção"**, que consulta o cabeçalho `x-pagination-total-rows` da API do TabNews (`https://www.tabnews.com.br/api/v1/contents?page=1&per_page=1`), renderiza `ConfettiBurst` e oferece links para o site oficial do TabNews e para `/investecal`.
-- `app/ConfettiBurst.js`: Client Component (`'use client'`) que dispara uma animação única de confetes (`react-confetti`) após a hidratação, ajustando-se ao tamanho da viewport.
+- `app/globals.css`: estilos globais da interface retrô, página em construção, estado de carregamento sem CLS (`.construction-stats-loading`, `min-height` em `.construction-stats-value`) e responsividade.
+- `app/page.js`: Server Component dinâmico (`force-dynamic`) da página inicial (`/`) **"TabNews — Em Construção"**. Faz streaming do contador de conteúdos via `<Suspense>` (`TabNewsStats` + `TabNewsStatsFallback`), consulta o cabeçalho `x-pagination-total-rows` da API do TabNews (`https://www.tabnews.com.br/api/v1/contents?page=1&per_page=1`) com `AbortSignal.timeout(5000)` e descarte do corpo da resposta (`response.body?.cancel()`), além de renderizar `ConfettiBurst` e links para o TabNews e `/investecal`.
+- `app/ConfettiBurst.js`: Client Component (`'use client'`) que carrega `react-confetti` sob demanda via `next/dynamic(..., { ssr: false })`, respeita `prefers-reduced-motion: reduce`, usa listener `resize` passivo com `requestAnimationFrame` e desmonta o canvas após `onConfettiComplete`.
 - `app/investecal/page.js`: Client Component (`'use client'`) com a calculadora original ("Poupança de Sophia & Ícaro"), contendo formulários, validações, cálculos financeiros, tabela de extrato mensal e gráfico `Chart.js`.
 
 ## Regras de Negócio
@@ -34,6 +34,13 @@ Execute a partir do diretório `poupanca-sophia-icaro/`:
 - Build de produção: `npm run build` (requer acesso à rede para baixar fontes via `next/font/google`)
 - Iniciar servidor de produção: `npm run start`
 
+## Skills e Referências de Performance
+
+- **`vercel-react-best-practices`** (`.agents/skills/vercel-react-best-practices/SKILL.md`, registrada em `skills-lock.json` a partir de `vercel-labs/agent-skills`): guia de otimização React/Next.js usado como referência para revisar e refatorar a página inicial (`/`) com foco em:
+  - **Streaming SSR (`async-suspense-boundaries`)**: isolamento do `fetch` da API do TabNews em `TabNewsStats` com `<Suspense>` para liberar o shell HTML imediatamente, além de `AbortSignal.timeout(5000)` e `response.body?.cancel()`.
+  - **Code splitting (`bundle-dynamic-imports`)**: carregamento assíncrono de `react-confetti` via `next/dynamic(..., { ssr: false })` em `app/ConfettiBurst.js`.
+  - **Otimização de eventos e renderização (`client-passive-event-listeners`, `rendering-hoist-jsx`)**: listener `resize` passivo com `requestAnimationFrame`, respeito a `prefers-reduced-motion: reduce`, limpeza via `onConfettiComplete`, hoisting de `ORNAMENT`/`NUMBER_FORMATTER`/`CONFETTI_STYLE` e prevenção de CLS no placeholder do contador.
+
 ## Notas Operacionais do Ambiente (Lições Aprendidas)
 
 - **Medição de performance e navegador:**
@@ -49,6 +56,6 @@ Execute a partir do diretório `poupanca-sophia-icaro/`:
   - Com API do TabNews ao vivo: TTFB `~455 ms`, FCP/LCP `~1.596 ms`, Load `~1.634 ms`, CLS `0`, TBT `~253 ms`.
   - Com fallback imediato (sem rede): TTFB `~72 ms`, FCP/LCP `~892 ms`, Load `~923 ms`, CLS `0`, TBT `~226 ms`.
 - **Gargalos identificados:**
-  - `app/page.js` usa `force-dynamic` + `cache: 'no-store'` sem timeout no `fetch` da API do TabNews, impactando diretamente o TTFB.
-  - Volume de JS na home (`~730 KB` decodificados / `~222 KB` transferidos, incluindo `react-confetti`), gerando Long Tasks (`TBT > 200 ms`).
+  - `app/page.js` usa `force-dynamic` + `cache: 'no-store'` no `fetch` da API do TabNews (agora isolado via `<Suspense>` e com `AbortSignal.timeout(5000)`, mas ainda dependente de rede em cada visita).
+  - Volume de JS na home (`~730 KB` decodificados / `~222 KB` transferidos antes do code splitting de `react-confetti`), gerando Long Tasks (`TBT > 200 ms`).
   - `app/layout.js` carrega 3 famílias de fontes Google (`~157 KB` em `.woff2`).
