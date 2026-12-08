@@ -5,7 +5,7 @@ import ConfettiBurst from './ConfettiBurst';
 export const dynamic = 'force-dynamic';
 
 export const metadata = {
-  title: 'TabNews — Quebrado',
+  title: 'TabNews — Em Construção',
   description:
     'Estamos neste exato momento reconstruindo o TabNews, um lugar na internet para quem trabalha com tecnologia e precisa consumir conteúdos com valor concreto.',
 };
@@ -74,7 +74,7 @@ export default function HomePage() {
         {ORNAMENT}
 
         <header className="card-header">
-          <span className="construction-badge">Página Quebrada</span>
+          <span className="construction-badge">Em Construção</span>
           <h1>TabNews</h1>
         </header>
 
