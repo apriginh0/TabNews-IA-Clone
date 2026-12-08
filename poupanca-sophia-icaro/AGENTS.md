@@ -13,10 +13,14 @@ Aplicação web em **Next.js (App Router)** com visual retrô de caderneta banc�
 
 ## Arquitetura e Estrutura
 
-- `package.json`: scripts npm, dependências principais (`next`, `react`, `react-dom`, `chart.js`, `react-confetti`), devDependencies de qualidade (`eslint`, `eslint-config-next`, `prettier`, `eslint-config-prettier`, `husky`, `lint-staged`) e configuração do `lint-staged`. Consulte este arquivo para versões exatas.
+- `package.json`: scripts npm, dependências principais (`next`, `react`, `react-dom`, `chart.js`, `react-confetti`), devDependencies de qualidade e testes (`eslint`, `eslint-config-next`, `prettier`, `eslint-config-prettier`, `husky`, `lint-staged`, `vitest`) e configuração do `lint-staged`. Consulte este arquivo para versões exatas.
 - `.husky/pre-commit`: hook de pre-commit do Husky v9 que entra em `poupanca-sophia-icaro/` e executa `npx lint-staged` (`eslint` e `prettier --check` nos arquivos em stage).
+- `../.github/workflows/lint.yml`: workflow de CI (`ESLint` e `Prettier`) executado em `pull_request`.
+- `../.github/workflows/test.yml`: workflow de CI (`Build & Vitest`) executado em `pull_request` que roda `npm ci` e `npm test` em `poupanca-sophia-icaro/`.
 - `eslint.config.mjs`: configuração _flat_ do ESLint para Next.js 16 (`eslint-config-next/core-web-vitals` + `eslint-config-prettier/flat` para evitar conflitos com o Prettier, além de `globalIgnores` para `.next/**`, `out/**`, `build/**` e `next-env.d.ts`).
 - `.prettierrc` e `.prettierignore`: configuração de formatação Prettier (`semi: true`, `singleQuote: true`, `tabWidth: 2`, `trailingComma: "es5"`) e exclusões (`.next/`, `out/`, `build/`, `node_modules/`, `package-lock.json`).
+- `vitest.config.mjs`: configuração do Vitest com ambiente `node` e timeouts de `30000` ms para subida/desligamento do servidor nos testes de integração.
+- `tests/routes.test.js`: suíte de testes de integração com Vitest que inicia `next start` em porta efêmera livre (`127.0.0.1`), verifica `GET /` (status `200` e conteúdo `"EM CONSTRUÇÃO"`), verifica rota inexistente (status `404`) e encerra o servidor em `afterAll`.
 - `app/layout.js`: Server Component raiz com `metadata` e carregamento de fontes via `next/font/google`.
 - `app/globals.css`: estilos globais da interface retrô, página em construção, estado de carregamento sem CLS (`.construction-stats-loading`, `min-height` em `.construction-stats-value`) e responsividade.
 - `app/page.js`: Server Component dinâmico (`force-dynamic`) da página inicial (`/`) **"TabNews — Em Construção"**. Faz streaming do contador de conteúdos via `<Suspense>` (`TabNewsStats` + `TabNewsStatsFallback`), consulta o cabeçalho `x-pagination-total-rows` da API do TabNews (`https://www.tabnews.com.br/api/v1/contents?page=1&per_page=1`) com `AbortSignal.timeout(5000)` e descarte do corpo da resposta (`response.body?.cancel()`), além de renderizar `ConfettiBurst` e links para o TabNews e `/investecal`.
@@ -44,6 +48,7 @@ Execute a partir do diretório `poupanca-sophia-icaro/`:
 - Lint (ESLint CLI — `next lint` foi removido no Next.js 16): `npm run lint`
 - Formatar arquivos (Prettier): `npm run format`
 - Verificar formatação (Prettier): `npm run format:check`
+- Build e testes de integração (Vitest): `npm test` (executa `npm run build && vitest run`; requer `BypassSandbox: true` por causa do `next build` com Google Fonts)
 - Configurar hooks do Husky (também executado automaticamente no `npm install`): `npm run prepare`
 
 ## Skills e Referências de Performance
